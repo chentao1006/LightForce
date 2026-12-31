@@ -98,6 +98,14 @@
       font-family: inherit;
     }
 
+    .language-menu { position:relative; flex:none; }
+    .lang-switcher { list-style:none; white-space:nowrap; min-height:36px; }
+    .lang-switcher::-webkit-details-marker { display:none; }
+    .lang-switcher::marker { content:""; }
+    .lang-switcher svg { flex:none; }
+    .language-options { position:absolute; top:100%; right:0; min-width:150px; padding:6px; background:var(--bg-alt); box-shadow:0 8px 25px #0002; border-radius:12px; z-index:10; }
+    .language-options button { font:inherit; color:inherit; background:none; border:0; border-radius:6px; padding:8px 12px; display:block; width:100%; text-align:start; cursor:pointer; }
+    .language-options button[aria-current="true"] { color:var(--primary); font-weight:700; }
     .lang-switcher:hover {
       border-color: var(--primary);
       background: #fff;
@@ -306,9 +314,10 @@
         <span data-i18n="nav_get_extension">Get Extension</span>
       </a>
       
-      <button class="lang-switcher" onclick="toggleLang()">
-        <span id="lang-text">中文</span>
-      </button>
+      <details class="language-menu">
+        <summary class="lang-switcher"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M2.5 12h19"/></svg><span id="lang-text">English</span></summary>
+        <div class="language-options"><button type="button" data-language="en" lang="en">English</button><button type="button" data-language="zh" lang="zh">简体中文</button></div>
+      </details>
     </nav>
   </header>
 
@@ -438,16 +447,33 @@
           el.textContent = translations[lang][key];
         }
       });
-      document.getElementById('lang-text').textContent = translations[lang].lang_btn;
+      document.getElementById('lang-text').textContent = lang === 'zh' ? '简体中文' : 'English';
+      const menu = document.querySelector('.language-menu');
+      menu.querySelector('summary').setAttribute('aria-label', lang === 'zh' ? '语言：简体中文' : 'Language: English');
+      menu.querySelectorAll('[data-language]').forEach(button => {
+        if (button.dataset.language === lang) button.setAttribute('aria-current', 'true');
+        else button.removeAttribute('aria-current');
+      });
       document.documentElement.lang = lang;
       document.title = lang === 'zh' ? '光明原力 - Chrome 扩展' : 'Light Force - Chrome Extension';
     }
 
-    function toggleLang() {
-      currentLang = currentLang === 'en' ? 'zh' : 'en';
+    const languageMenu = document.querySelector('.language-menu');
+    const languageTrigger = languageMenu.querySelector('summary');
+    languageMenu.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => {
+      currentLang = button.dataset.language;
       localStorage.setItem('lang', currentLang);
       applyLang(currentLang);
-    }
+      languageMenu.open = false;
+      languageTrigger.focus();
+    }));
+    document.addEventListener('click', event => {
+      if (!languageMenu.contains(event.target)) languageMenu.open = false;
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && languageMenu.open) { languageMenu.open = false; languageTrigger.focus(); }
+    });
+    window.addEventListener('pageshow', () => { languageMenu.open = false; });
 
     // Initial apply
     applyLang(currentLang);
