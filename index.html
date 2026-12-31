@@ -467,9 +467,11 @@
       languageMenu.open = false;
       languageTrigger.focus();
     }));
-    document.addEventListener('click', event => {
-      if (!languageMenu.contains(event.target)) languageMenu.open = false;
-    });
+    const dismissLanguageMenu = event => {
+      if (languageMenu.open && !languageMenu.contains(event.target)) languageMenu.open = false;
+    };
+    document.addEventListener('pointerdown', dismissLanguageMenu, true);
+    document.addEventListener('click', dismissLanguageMenu);
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && languageMenu.open) { languageMenu.open = false; languageTrigger.focus(); }
     });
